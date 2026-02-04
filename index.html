@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Cancer Education Module</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fa;
+    margin: 0;
+    padding: 0;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+}
+h1, h2 {
+    color: #2c5f8a;
+}
+.module {
+    display: none;
+}
+.module.active {
+    display: block;
+}
+.quiz-question {
+    margin: 15px 0;
+}
+button {
+    padding: 10px 18px;
+    margin-top: 15px;
+    background: #2c5f8a;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button:disabled {
+    background: #999;
+}
+.footer {
+    margin-top: 40px;
+    padding-top: 15px;
+    border-top: 1px solid #ccc;
+    text-align: center;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Simple Cancer Education Module</h1>
+<p>This learning is easy to read. Take your time. You must finish each part before moving on.</p>
+
+<!-- MODULE 1 -->
+<div class="module active" id="module1">
+<h2>Module 1: Breast Cancer</h2>
+<p>
+Breast cancer is a sickness that can grow in the breast.
+Both women and men can get breast cancer.
+It is better to find it early.
+</p>
+<p>
+Signs may include:
+<ul>
+<li>A lump in the breast</li>
+<li>Pain in the breast</li>
+<li>Changes in the skin</li>
+</ul>
+</p>
+<p>
+Doctors can check the breast.
+Early checking can save lives.
+</p>
+
+<div class="quiz-question" id="quiz1"></div>
+<button onclick="checkQuiz(1)">Finish Module 1</button>
+</div>
+
+<!-- MODULE 2 -->
+<div class="module" id="module2">
+<h2>Module 2: Prostate Cancer</h2>
+<p>
+The prostate is a small part inside a man’s body.
+Prostate cancer happens only in men.
+It is more common as men get older.
+</p>
+<p>
+Signs may include:
+<ul>
+<li>Hard time passing urine</li>
+<li>Pain when urinating</li>
+<li>Going to the bathroom often</li>
+</ul>
+</p>
+<p>
+Doctors can do tests to check the prostate.
+Early tests are very important.
+</p>
+
+<div class="quiz-question" id="quiz2"></div>
+<button onclick="checkQuiz(2)">Finish Module 2</button>
+</div>
+
+<!-- MODULE 3 -->
+<div class="module" id="module3">
+<h2>Module 3: Colorectal Cancer</h2>
+<p>
+Colorectal cancer affects the bowel.
+The bowel helps remove waste from the body.
+</p>
+<p>
+Signs may include:
+<ul>
+<li>Blood in stool</li>
+<li>Stomach pain</li>
+<li>Changes in bowel habits</li>
+</ul>
+</p>
+<p>
+Healthy food and doctor checks can help prevent this cancer.
+</p>
+
+<div class="quiz-question" id="quiz3"></div>
+<button onclick="checkQuiz(3)">Finish Module 3</button>
+</div>
+
+<!-- CERTIFICATE -->
+<div class="module" id="certificate">
+<h2>Congratulations!</h2>
+<p>You have completed all modules.</p>
+
+<label>Type your full name:</label><br>
+<input type="text" id="username" style="padding:8px; width:300px;"><br>
+
+<button onclick="generatePDF()">Download Certificate (PDF)</button>
+</div>
+
+<div class="footer">
+<p>Conceptualized by Hanover Health Services<br>
+Health Promotion Unit 2026</p>
+</div>
+
+</div>
+
+<script>
+const quizzes = {
+1: {
+question: "Who can get breast cancer?",
+correct: "Both men and women",
+options: ["Only women", "Only children", "Both men and women"]
+},
+2: {
+question: "Who can get prostate cancer?",
+correct: "Men only",
+options: ["Women only", "Men only", "Children"]
+},
+3: {
+question: "What body part does colorectal cancer affect?",
+correct: "The bowel",
+options: ["The heart", "The bowel", "The lungs"]
+}
+};
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuiz(module) {
+    const q = quizzes[module];
+    const container = document.getElementById("quiz" + module);
+    const shuffled = shuffle([...q.options]);
+
+    let html = "<strong>" + q.question + "</strong><br>";
+    shuffled.forEach(opt => {
+        html += `<input type="radio" name="q${module}" value="${opt}"> ${opt}<br>`;
+    });
+    container.innerHTML = html;
+}
+
+function checkQuiz(module) {
+    const radios = document.getElementsByName("q" + module);
+    let answer = "";
+    radios.forEach(r => { if (r.checked) answer = r.value; });
+
+    if (answer === quizzes[module].correct) {
+        document.getElementById("module" + module).classList.remove("active");
+        if (module < 3) {
+            document.getElementById("module" + (module + 1)).classList.add("active");
+        } else {
+            document.getElementById("certificate").classList.add("active");
+        }
+    } else {
+        alert("That is not correct. Please try again.");
+    }
+}
+
+function generatePDF() {
+    const name = document.getElementById("username").value;
+    if (!name) {
+        alert("Please type your name.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(20);
+    doc.text("Certificate of Completion", 40, 40);
+
+    doc.setFontSize(14);
+    doc.text("This certifies that", 40, 60);
+    doc.text(name, 40, 75);
+    doc.text("has completed the", 40, 90);
+    doc.text("Simple Cancer Education Module", 40, 105);
+
+    doc.setFontSize(10);
+    doc.text("Hanover Health Services – Health Promotion Unit 2026", 40, 140);
+
+    doc.save("Cancer_Education_Certificate.pdf");
+}
+
+loadQuiz(1);
+loadQuiz(2);
+loadQuiz(3);
+</script>
+
+</body>
+</html>
